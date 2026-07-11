@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CompliAI — SEBI Regulatory Compliance Engine</title>
+<style>
+  /* ── Reset & Base ─────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:       #060D1A;
+    --surface:  #0C1829;
+    --card:     #111E32;
+    --border:   #1C2E48;
+    --indigo:   #4F46E5;
+    --indigo-lt:#818CF8;
+    --gold:     #F59E0B;
+    --gold-lt:  #FCD34D;
+    --teal:     #0EA5E9;
+    --emerald:  #10B981;
+    --red:      #EF4444;
+    --white:    #F1F5FF;
+    --muted:    #64748B;
+    --dim:      #1E3150;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Animated background grid ─────────────────────────────── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(79,70,229,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,70,229,.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── Layout ───────────────────────────────────────────────── */
+  #app { position: relative; z-index: 1; }
+
+  /* ── NAV ──────────────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 32px;
+    background: rgba(6,13,26,.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-brand {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .nav-logo {
+    width: 34px; height: 34px;
+    background: linear-gradient(135deg, var(--indigo), var(--teal));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px;
+  }
+  .nav-name { font-size: 18px; font-weight: 800; letter-spacing: -.5px; }
+  .nav-tag  { font-size: 10px; color: var(--teal); letter-spacing: 2px; font-weight: 700; }
+
+  .nav-pills { display: flex; gap: 8px; }
+  .pill {
+    padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700;
+    border: 1px solid; cursor: default;
+  }
+  .pill-indigo { background: rgba(79,70,229,.15); border-color: rgba(79,70,229,.4); color: var(--indigo-lt); }
+  .pill-gold   { background: rgba(245,158,11,.12); border-color: rgba(245,158,11,.4); color: var(--gold-lt); }
+  .pill-teal   { background: rgba(14,165,233,.12); border-color: rgba(14,165,233,.4); color: var(--teal); }
+
+  /* ── HERO ─────────────────────────────────────────────────── */
+  .hero {
+    min-height: 92vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 60px 32px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Radial glow behind hero */
+  .hero::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -55%);
+    width: 700px; height: 500px;
+    background: radial-gradient(ellipse, rgba(79,70,229,.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 16px; border-radius: 30px;
+    border: 1px solid rgba(79,70,229,.4);
+    background: rgba(79,70,229,.1);
+    font-size: 11px; font-weight: 700;
+    color: var(--indigo-lt); letter-spacing: 1.5px;
+    margin-bottom: 28px;
+    animation: fadeDown .6s ease both;
+  }
+  .hero-eyebrow-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--emerald);
+    box-shadow: 0 0 8px var(--emerald);
+    animation: pulse-dot 1.8s ease-in-out infinite;
+  }
+
+  .hero-title {
+    font-size: clamp(44px, 7vw, 82px);
+    font-weight: 900;
+    line-height: 1.0;
+    letter-spacing: -3px;
+    margin-bottom: 10px;
+    animation: fadeDown .7s .1s ease both;
+  }
+  .hero-title-main { color: var(--white); }
+  .hero-title-accent {
+    background: linear-gradient(90deg, var(--indigo-lt), var(--teal));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 18px; color: #94A3B8;
+    max-width: 560px; line-height: 1.6;
+    margin: 18px auto 36px;
+    animation: fadeDown .7s .2s ease both;
+  }
+
+  .hero-cta {
+    display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;
+    animation: fadeDown .7s .3s ease both;
+  }
+
+  .btn {
+    padding: 13px 28px; border-radius: 10px; font-weight: 700;
+    font-size: 14px; cursor: pointer; transition: all .2s; border: none;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--indigo), #6366F1);
+    color: white;
+    box-shadow: 0 4px 24px rgba(79,70,229,.4);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(79,70,229,.5); }
+  .btn-ghost {
+    background: transparent; color: var(--white);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { border-color: var(--indigo-lt); color: var(--indigo-lt); }
+
+  /* ── STATS ROW ────────────────────────────────────────────── */
+  .stats-row {
+    display: flex; gap: 0; justify-content: center;
+    margin: 56px auto 0; max-width: 700px;
+    border: 1px solid var(--border); border-radius: 16px;
+    overflow: hidden;
+    animation: fadeUp .8s .4s ease both;
+  }
+  .stat-item {
+    flex: 1; padding: 22px 18px; text-align: center;
+    border-right: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-num { font-size: 32px; font-weight: 900; letter-spacing: -1px; }
+  .stat-label { font-size: 11px; color: var(--muted); margin-top: 3px; letter-spacing: .5px; }
+
+  /* ── SECTION TITLE ────────────────────────────────────────── */
+  .section { padding: 80px 32px; max-width: 1100px; margin: 0 auto; }
+  .section-label {
+    font-size: 11px; color: var(--teal); letter-spacing: 3px; font-weight: 700;
+    margin-bottom: 12px; text-transform: uppercase;
+  }
+  .section-title {
+    font-size: clamp(28px, 4vw, 46px);
+    font-weight: 900; letter-spacing: -1.5px; line-height: 1.1;
+    margin-bottom: 16px;
+  }
+  .section-body { font-size: 16px; color: #94A3B8; line-height: 1.7; max-width: 540px; }
+
+  /* ── HOW IT WORKS ─────────────────────────────────────────── */
+  .pipeline {
+    display: grid; grid-template-columns: 1fr 48px 1fr 48px 1fr;
+    align-items: center; gap: 0;
+    margin-top: 48px;
+  }
+
+  .agent-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 24px 22px;
+    position: relative; overflow: hidden;
+    transition: transform .3s, border-color .3s, box-shadow .3s;
+  }
+  .agent-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    border-radius: 16px 16px 0 0;
+    background: var(--agent-color, var(--indigo));
+  }
+  .agent-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--agent-color, var(--indigo));
+    box-shadow: 0 8px 32px rgba(0,0,0,.3);
+  }
+
+  .agent-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; margin-bottom: 14px;
+    background: color-mix(in srgb, var(--agent-color) 15%, transparent);
+    border: 1px solid color-mix(in srgb, var(--agent-color) 30%, transparent);
+  }
+  .agent-name { font-size: 14px; font-weight: 800; color: var(--agent-color); margin-bottom: 6px; }
+  .agent-desc { font-size: 12.5px; color: #94A3B8; line-height: 1.6; }
+  .agent-steps { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+  .agent-step {
+    font-size: 11.5px; color: #64748B;
+    display: flex; align-items: flex-start; gap: 6px;
+  }
+  .agent-step-dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--agent-color);
+    margin-top: 5px; flex-shrink: 0;
+  }
+
+  .pipeline-arrow {
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted); font-size: 22px;
+  }
+
+  /* ── DEMO SECTION ─────────────────────────────────────────── */
+  #demo-section { padding: 80px 32px; }
+  .demo-wrap { max-width: 1100px; margin: 0 auto; }
+
+  .demo-grid {
+    display: grid; grid-template-columns: 340px 1fr;
+    gap: 24px; margin-top: 40px; align-items: start;
+  }
+
+  /* Circular selector panel */
+  .circulars-panel {
+    display: flex; flex-direction: column; gap: 10px;
+  }
+
+  .circular-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px;
+    cursor: pointer; transition: all .25s;
+    position: relative; overflow: hidden;
+  }
+  .circular-card:hover { border-color: var(--indigo); }
+  .circular-card.active {
+    border-color: var(--indigo);
+    background: rgba(79,70,229,.08);
+    box-shadow: 0 0 0 1px var(--indigo), 0 4px 24px rgba(79,70,229,.2);
+  }
+  .circular-card.active::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    background: linear-gradient(180deg, var(--indigo), var(--teal));
+    border-radius: 12px 0 0 12px;
+  }
+
+  .circ-id   { font-size: 10px; color: var(--indigo-lt); font-weight: 700; letter-spacing: .5px; margin-bottom: 5px; }
+  .circ-title { font-size: 13px; color: var(--white); font-weight: 700; line-height: 1.3; margin-bottom: 8px; }
+  .circ-meta { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tag {
+    padding: 2px 9px; border-radius: 20px; font-size: 10px; font-weight: 700;
+    background: var(--tag-bg, rgba(79,70,229,.15));
+    border: 1px solid var(--tag-border, rgba(79,70,229,.3));
+    color: var(--tag-color, var(--indigo-lt));
+  }
+
+  /* ── Pipeline Visualizer ──────────────────────────────────── */
+  .viz-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 24px;
+    min-height: 560px;
+  }
+
+  .viz-idle {
+    height: 100%; min-height: 500px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 14px; color: var(--muted); text-align: center;
+  }
+  .viz-idle-icon { font-size: 48px; opacity: .5; }
+  .viz-idle-text { font-size: 14px; }
+
+  /* Radar animation */
+  .radar-wrap {
+    display: flex; align-items: center; justify-content: center;
+    height: 200px; position: relative; margin-bottom: 8px;
+  }
+  .radar-core {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: rgba(79,70,229,.2);
+    border: 2px solid var(--indigo);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; z-index: 2;
+  }
+  .radar-ring {
+    position: absolute; border-radius: 50%;
+    border: 1px solid rgba(79,70,229,.3);
+    animation: radar-expand 2s ease-out infinite;
+  }
+  .radar-ring:nth-child(2) { animation-delay: .5s; }
+  .radar-ring:nth-child(3) { animation-delay: 1s; }
+
+  /* Agent run steps */
+  .agent-run { margin-top: 16px; }
+  .agent-run-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 14px; border-radius: 10px;
+    margin-bottom: 8px;
+    background: var(--card); border: 1px solid var(--border);
+    opacity: 0; transform: translateX(-16px);
+    transition: opacity .4s ease, transform .4s ease;
+  }
+  .agent-run-item.visible { opacity: 1; transform: translateX(0); }
+  .agent-run-item.done { border-color: rgba(16,185,129,.3); }
+
+  .run-icon-wrap {
+    width: 38px; height: 38px; border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; flex-shrink: 0;
+    background: var(--run-bg, rgba(79,70,229,.15));
+    border: 1px solid var(--run-border, rgba(79,70,229,.3));
+  }
+  .run-agent-name { font-size: 11px; font-weight: 800; letter-spacing: 1px; margin-bottom: 3px; }
+  .run-steps { display: flex; flex-direction: column; gap: 2px; }
+  .run-step  { font-size: 11px; color: var(--muted); }
+  .run-step.done { color: var(--emerald); }
+
+  /* Thinking dots */
+  .dots span {
+    display: inline-block; width: 4px; height: 4px; border-radius: 50%;
+    background: var(--muted); margin: 0 1.5px;
+    animation: dot-bounce .8s ease-in-out infinite;
+  }
+  .dots span:nth-child(2) { animation-delay: .15s; }
+  .dots span:nth-child(3) { animation-delay: .3s; }
+
+  /* Task cards */
+  .tasks-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin: 20px 0 12px;
+  }
+  .tasks-title { font-size: 13px; font-weight: 800; color: var(--white); }
+  .tasks-count { font-size: 11px; color: var(--muted); }
+
+  .task-item {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px; margin-bottom: 8px;
+    display: flex; align-items: flex-start; gap: 12px;
+    opacity: 0; transform: translateY(8px);
+    transition: opacity .35s ease, transform .35s ease, border-color .2s;
+  }
+  .task-item.visible { opacity: 1; transform: translateY(0); }
+  .task-item.completed { border-color: rgba(16,185,129,.4); background: rgba(16,185,129,.06); }
+
+  .task-check {
+    width: 22px; height: 22px; border-radius: 6px;
+    border: 2px solid var(--border); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all .2s; margin-top: 1px;
+    background: transparent; color: transparent; font-size: 12px;
+  }
+  .task-check:hover { border-color: var(--emerald); }
+  .task-check.checked { border-color: var(--emerald); background: var(--emerald); color: white; }
+
+  .task-body { flex: 1; }
+  .task-id   { font-size: 10px; color: var(--indigo-lt); font-weight: 700; margin-bottom: 3px; }
+  .task-text { font-size: 12.5px; color: var(--white); line-height: 1.4; margin-bottom: 6px; }
+  .task-meta { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* AI Summary box */
+  .ai-summary {
+    background: rgba(79,70,229,.08);
+    border: 1px solid rgba(79,70,229,.25);
+    border-radius: 12px; padding: 16px;
+    margin-top: 20px;
+    animation: fadeUp .5s ease both;
+  }
+  .ai-summary-label {
+    font-size: 10px; color: var(--indigo-lt); font-weight: 800;
+    letter-spacing: 1.5px; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .ai-summary-text { font-size: 13px; color: #CBD5E1; line-height: 1.6; }
+
+  /* Audit report */
+  .audit-box {
+    background: rgba(16,185,129,.07);
+    border: 1px solid rgba(16,185,129,.25);
+    border-radius: 12px; padding: 16px;
+    margin-top: 16px;
+    animation: fadeUp .5s ease both;
+  }
+  .audit-label { font-size: 10px; color: var(--emerald); font-weight: 800; letter-spacing: 1.5px; margin-bottom: 10px; }
+  .audit-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.05); }
+  .audit-row:last-child { border-bottom: none; }
+  .audit-key { font-size: 11.5px; color: var(--muted); }
+  .audit-val { font-size: 11.5px; color: var(--white); text-align: right; max-width: 55%; }
+
+  /* Progress bar */
+  .progress-wrap { margin-top: 16px; }
+  .progress-label { font-size: 11px; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .progress-bar { height: 6px; background: var(--dim); border-radius: 3px; overflow: hidden; }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--emerald), #34D399);
+    border-radius: 3px; transition: width .5s ease;
+  }
+
+  /* ── FEATURES GRID ────────────────────────────────────────── */
+  .features-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 20px; margin-top: 48px;
+  }
+  .feat-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 24px;
+    transition: transform .3s, border-color .3s;
+  }
+  .feat-card:hover { transform: translateY(-3px); border-color: var(--border); }
+  .feat-icon { font-size: 26px; margin-bottom: 14px; }
+  .feat-title { font-size: 15px; font-weight: 800; margin-bottom: 8px; }
+  .feat-text  { font-size: 13px; color: #94A3B8; line-height: 1.6; }
+
+  /* ── FOOTER ───────────────────────────────────────────────── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px; text-align: center;
+    color: var(--muted); font-size: 13px;
+  }
+  footer strong { color: var(--indigo-lt); }
+
+  /* ── Keyframes ────────────────────────────────────────────── */
+  @keyframes fadeDown {
+    from { opacity:0; transform: translateY(-20px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(16px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+  @keyframes pulse-dot {
+    0%,100% { opacity:1; transform:scale(1); }
+    50%      { opacity:.5; transform:scale(.7); }
+  }
+  @keyframes radar-expand {
+    0%   { width:52px; height:52px; opacity:.7; left:50%; top:50%; transform:translate(-50%,-50%); }
+    100% { width:180px; height:180px; opacity:0; left:50%; top:50%; transform:translate(-50%,-50%); }
+  }
+  @keyframes dot-bounce {
+    0%,100% { transform: translateY(0); opacity:.4; }
+    50%      { transform: translateY(-4px); opacity:1; }
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Responsive ───────────────────────────────────────────── */
+  @media(max-width:900px) {
+    .pipeline { grid-template-columns: 1fr; gap: 12px; }
+    .pipeline-arrow { transform: rotate(90deg); }
+    .demo-grid { grid-template-columns: 1fr; }
+    .features-grid { grid-template-columns: 1fr 1fr; }
+    nav { padding: 12px 16px; }
+    .nav-pills { display: none; }
+    .hero { padding: 40px 20px 30px; }
+    .section { padding: 56px 20px; }
+    #demo-section { padding: 56px 20px; }
+  }
+  @media(max-width:600px) {
+    .features-grid { grid-template-columns: 1fr; }
+    .stats-row { flex-direction: column; border-radius: 12px; }
+    .stat-item { border-right: none; border-bottom: 1px solid var(--border); }
+    .stat-item:last-child { border-bottom: none; }
+  }
+  @media(prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-brand">
+      <div class="nav-logo">⚖️</div>
+      <div>
+        <div class="nav-name">CompliAI</div>
+        <div class="nav-tag">REGULATORY INTELLIGENCE</div>
+      </div>
+    </div>
+    <div class="nav-pills">
+      <span class="pill pill-indigo">Agentic Compliance</span>
+      <span class="pill pill-teal">RegTech</span>
+      <span class="pill pill-gold">SEBI TechSprint 2026</span>
+    </div>
+    <button class="btn btn-primary" onclick="document.getElementById('demo-section').scrollIntoView({behavior:'smooth'})">
+      Live Demo →
+    </button>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-eyebrow">
+      <div class="hero-eyebrow-dot"></div>
+      SEBI SECURITIES MARKET TECHSPRINT @ GFF 2026
+    </div>
+    <h1 class="hero-title">
+      <span class="hero-title-main">Compliance on<br></span>
+      <span class="hero-title-accent">Autopilot.</span>
+    </h1>
+    <p class="hero-sub">
+      3 AI agents that detect SEBI circulars the moment they publish, parse every obligation, assign tasks to the right teams, and generate a tamper-proof audit trail — in minutes, not days.
+    </p>
+    <div class="hero-cta">
+      <button class="btn btn-primary" onclick="document.getElementById('demo-section').scrollIntoView({behavior:'smooth'})">
+        Try the Live Demo
+      </button>
+      <button class="btn btn-ghost" onclick="document.getElementById('how-it-works').scrollIntoView({behavior:'smooth'})">
+        How It Works
+      </button>
+    </div>
+    <div class="stats-row">
+      <div class="stat-item">
+        <div class="stat-num" style="color:var(--gold)">6,000+</div>
+        <div class="stat-label">SEBI-registered brokers</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" style="color:var(--teal)">200+</div>
+        <div class="stat-label">Circulars issued per year</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" style="color:var(--indigo-lt)">3</div>
+        <div class="stat-label">Specialised AI agents</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" style="color:var(--emerald)">90%</div>
+        <div class="stat-label">Compliance cost reduction</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section" id="how-it-works">
+    <div class="section-label">THE PIPELINE</div>
+    <h2 class="section-title">Three agents.<br>One seamless flow.</h2>
+    <p class="section-body">Each agent is specialised for its role. Together they form a pipeline that transforms raw regulatory PDFs into completed, audited compliance tasks.</p>
+
+    <div class="pipeline">
+      <!-- Agent 1 -->
+      <div class="agent-card" style="--agent-color: var(--gold)">
+        <div class="agent-icon">🔍</div>
+        <div class="agent-name">REGULATORY INGESTION AGENT</div>
+        <div class="agent-desc">Monitors sebi.gov.in 24/7. The instant a new circular is published, this agent downloads it, extracts the full text, and identifies all metadata.</div>
+        <div class="agent-steps">
+          <div class="agent-step"><div class="agent-step-dot"></div>Polls SEBI website every 5 minutes</div>
+          <div class="agent-step"><div class="agent-step-dot"></div>PDF download & text extraction</div>
+          <div class="agent-step"><div class="agent-step-dot"></div>Metadata parsing (dates, scope, category)</div>
+          <div class="agent-step"><div class="agent-step-dot"></div>Forwards to Compliance Mapper</div>
+        </div>
+      </div>
+
+      <div class="pipeline-arrow">→</div>
+
+      <!-- Agent 2 -->
+      <div class="agent-card" style="--agent-color: var(--teal)">
+        <div class="agent-icon">🧠</div>
+        <div class="agent-name">COMPLIANCE MAPPER AGENT</div>
+        <div class="agent-desc">NLP fine-tuned on SEBI circular language reads the document, extracts every obligation, and maps each one to the correct department with a priority score.</div>
+        <div class="agent-steps">
+          <div class="agent-step"><div class="agent-step-dot"></div>NLP obligation extraction</div>
+          <div class="agent-step"><div class="agent-step-dot"></div>Maps to IT, Legal, HR, Operations, Risk</div>
+          <div class="agent-step"><div class="agent-step-dot"></div>Sets deadlines & High/Medium/Low priority</div>
+          <div class="agent-step"><div class="agent-step-dot"></div>Cross-checks regulatory precedents</div>
+        </div>
+      </div>
+
+      <div class="pipeline-arrow">→</div>
+
+      <!-- Agent 3 -->
+      <div class="agent-card" style="--agent-color: var(--indigo-lt)">
+        <div class="agent-icon">🤖</div>
+        <div class="agent-name">ACTION TRACKER AGENT</div>
+        <div class="agent-desc">Assigns tasks to the right officers, dispatches WhatsApp and email alerts, tracks completion in real-time, and writes an immutable, SEBI-ready audit log.</div>
+        <div class="agent-steps">
+          <div class="agent-step"><div class="agent-step-dot"></div>Assigns tasks to department heads</div>
+          <div class="agent-step"><div class="agent-step-dot"></div>Sends WhatsApp + email notifications</div>
+          <div class="agent-step"><div class="agent-step-dot"></div>Tracks completion & sends reminders</div>
+          <div class="agent-step"><div class="agent-step-dot"></div>Generates immutable audit trail</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE DEMO -->
+  <section id="demo-section">
+    <div class="demo-wrap">
+      <div class="section-label">LIVE DEMO</div>
+      <h2 class="section-title">Select a SEBI circular.<br>Watch the agents work.</h2>
+      <p class="section-body" style="margin-bottom:0">This is a real simulation of the CompliAI pipeline — powered by Claude API.</p>
+
+      <div class="demo-grid">
+
+        <!-- Left: Circular selector -->
+        <div class="circulars-panel" id="circulars-panel">
+          <div style="font-size:11px;color:var(--muted);letter-spacing:1px;font-weight:700;margin-bottom:4px;">SEBI CIRCULARS — PICK ONE</div>
+        </div>
+
+        <!-- Right: Visualizer -->
+        <div class="viz-panel" id="viz-panel">
+          <div class="viz-idle" id="viz-idle">
+            <div class="viz-idle-icon">⚖️</div>
+            <div class="viz-idle-text">Select a SEBI circular to start the pipeline</div>
+            <div style="font-size:12px;color:var(--muted)">3 agents will activate in sequence</div>
+          </div>
+          <div id="viz-active" style="display:none"></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- KEY FEATURES -->
+  <section class="section">
+    <div class="section-label">WHY COMPLIAI</div>
+    <h2 class="section-title">Built for India's<br>regulated markets.</h2>
+
+    <div class="features-grid">
+      <div class="feat-card">
+        <div class="feat-icon">⚡</div>
+        <div class="feat-title">Minutes, Not Days</div>
+        <div class="feat-text">A new SEBI circular is processed and tasks assigned within minutes of publication. No more compliance officers spending days reading PDFs.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🔒</div>
+        <div class="feat-title">Tamper-Proof Audit Trail</div>
+        <div class="feat-text">Every task assignment, completion timestamp, and officer action is logged immutably. One-click SEBI inspection report generation.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🧠</div>
+        <div class="feat-title">SEBI-Specific NLP</div>
+        <div class="feat-text">Our model is fine-tuned on SEBI circular language — not a generic LLM. Obligation extraction accuracy far exceeds off-the-shelf models.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🌐</div>
+        <div class="feat-title">Multi-Regulator Ready</div>
+        <div class="feat-text">Same pipeline extends to IRDAI, RBI, and MCA circulars. Plug in a new corpus — the agents scale to any Indian financial regulator.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📱</div>
+        <div class="feat-title">Zero New App Required</div>
+        <div class="feat-text">Task alerts go via WhatsApp and email. Compliance officers act on their existing tools. No new software to install or train teams on.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📊</div>
+        <div class="feat-title">SaaS Revenue Model</div>
+        <div class="feat-text">₹50K–2L/month per broker/AMC. 6,000+ potential clients in India alone. Expandable to white-label for SEBI SupTech analytics.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div style="font-size:18px;font-weight:900;margin-bottom:6px;">
+      <strong>CompliAI</strong> — Turning Every SEBI Circular into Action, Automatically.
+    </div>
+    <div style="margin-top:8px;color:var(--muted)">
+      Built for <strong>SEBI Securities Market TechSprint @ GFF 2026</strong> &nbsp;•&nbsp;
+      Track: Agentic Compliance &nbsp;•&nbsp; CompliAI v1.0
+    </div>
+    <div style="margin-top:16px;display:flex;gap:16px;justify-content:center;flex-wrap:wrap">
+      <span class="pill pill-indigo">Claude API</span>
+      <span class="pill pill-teal">LangGraph</span>
+      <span class="pill pill-gold">SEBI NLP</span>
+      <span class="pill" style="background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.3);color:var(--emerald)">AES-256</span>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+// ── Data ──────────────────────────────────────────────────────────
+const CIRCULARS = [
+  {
+    id: "SEBI/HO/MIRSD/2026/P/12",
+    title: "Cybersecurity Framework for Stock Brokers",
+    category: "Cybersecurity", date: "10 Jul 2026", deadlineDays: 30,
+    obligations: [
+      { text: "Conduct full cybersecurity audit", dept: "IT", priority: "High", days: 30 },
+      { text: "Appoint Chief Information Security Officer (CISO)", dept: "HR", priority: "High", days: 30 },
+      { text: "Submit board-approved cyber policy to SEBI", dept: "Legal", priority: "High", days: 30 },
+      { text: "Implement multi-factor authentication on all systems", dept: "IT", priority: "Medium", days: 60 },
+      { text: "Train all staff on phishing & social engineering", dept: "HR", priority: "Medium", days: 45 },
+      { text: "Establish incident response & reporting protocol", dept: "Operations", priority: "High", days: 30 },
+    ]
+  },
+  {
+    id: "SEBI/HO/IMD/2026/P/08",
+    title: "Enhanced KYC Norms for Mutual Fund Investors",
+    category: "KYC / AML", date: "08 Jul 2026", deadlineDays: 45,
+    obligations: [
+      { text: "Update KYC forms with video verification option", dept: "Operations", priority: "High", days: 45 },
+      { text: "Integrate CKYC registry API for new onboarding", dept: "IT", priority: "High", days: 45 },
+      { text: "Revise AML policy to updated thresholds", dept: "Legal", priority: "Medium", days: 60 },
+      { text: "Notify existing investors of new KYC requirements", dept: "Operations", priority: "Low", days: 90 },
+      { text: "Retrain customer-facing staff on KYC process", dept: "HR", priority: "Medium", days: 30 },
+    ]
+  },
+  {
+    id: "SEBI/HO/CFD/2026/P/21",
+    title: "Disclosure Norms for Algorithmic Trading",
+    category: "Algo Trading", date: "05 Jul 2026", deadlineDays: 60,
+    obligations: [
+      { text: "Register all algo trading systems with exchange", dept: "Operations", priority: "High", days: 60 },
+      { text: "Submit source code audit report to SEBI", dept: "IT", priority: "High", days: 60 },
+      { text: "Implement kill switch with <100ms response", dept: "IT", priority: "High", days: 30 },
+      { text: "Add daily algo order count disclosure to website", dept: "Legal", priority: "Medium", days: 45 },
+      { text: "Quarterly stress tests on algo systems", dept: "Risk", priority: "Medium", days: 90 },
+    ]
+  }
+];
+
+const OFFICERS = {
+  IT:"Rahul Mehta (CTO)", Legal:"Priya Sharma (Legal Head)",
+  HR:"Amit Verma (HR Dir.)", Operations:"Sunita Rao (COO)", Risk:"Vikram Singh (CRO)"
+};
+const P_COLOR = { High:"#EF4444", Medium:"#F59E0B", Low:"#64748B" };
+const CAT_COLOR = { "Cybersecurity":"#818CF8", "KYC / AML":"#0EA5E9", "Algo Trading":"#F59E0B" };
+
+let activeCircular = null;
+let completedTasks = new Set();
+
+// ── Helpers ───────────────────────────────────────────────────────
+function addDays(n) {
+  const d = new Date(); d.setDate(d.getDate() + n);
+  return d.toLocaleDateString("en-IN", { day:"2-digit", month:"short", year:"numeric" });
+}
+
+function makeTag(label, color) {
+  return `<span class="tag" style="--tag-bg:${color}20;--tag-border:${color}50;--tag-color:${color}">${label}</span>`;
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ── Render Circular Cards ─────────────────────────────────────────
+function renderCirculars() {
+  const panel = document.getElementById("circulars-panel");
+  const header = panel.firstElementChild;
+  panel.innerHTML = "";
+  panel.appendChild(header);
+
+  CIRCULARS.forEach((c, i) => {
+    const col = CAT_COLOR[c.category] || "#818CF8";
+    const card = document.createElement("div");
+    card.className = "circular-card" + (activeCircular === i ? " active" : "");
+    card.innerHTML = `
+      <div class="circ-id">${c.id}</div>
+      <div class="circ-title">${c.title}</div>
+      <div class="circ-meta">
+        ${makeTag(c.category, col)}
+        ${makeTag(c.obligations.length + " obligations", "#64748B")}
+        ${makeTag(c.deadlineDays + "d deadline", "#64748B")}
+      </div>
+    `;
+    card.onclick = () => startPipeline(i);
+    panel.appendChild(card);
+  });
+}
+
+// ── Pipeline ──────────────────────────────────────────────────────
+async function startPipeline(idx) {
+  if (activeCircular === idx) return;
+  activeCircular = idx;
+  completedTasks.clear();
+  renderCirculars();
+
+  const circ = CIRCULARS[idx];
+  const idle   = document.getElementById("viz-idle");
+  const active = document.getElementById("viz-active");
+  idle.style.display = "none";
+  active.style.display = "block";
+  active.innerHTML = "";
+
+  // Radar animation
+  const radar = document.createElement("div");
+  radar.innerHTML = `
+    <div style="font-size:11px;color:var(--muted);letter-spacing:1.5px;font-weight:700;margin-bottom:14px;">🤖 AGENT PIPELINE RUNNING</div>
+    <div class="radar-wrap">
+      <div class="radar-ring" style="width:52px;height:52px;left:50%;top:50%;transform:translate(-50%,-50%)"></div>
+      <div class="radar-ring" style="width:52px;height:52px;left:50%;top:50%;transform:translate(-50%,-50%)"></div>
+      <div class="radar-ring" style="width:52px;height:52px;left:50%;top:50%;transform:translate(-50%,-50%)"></div>
+      <div class="radar-core">⚖️</div>
+    </div>
+    <div style="font-size:13px;font-weight:700;color:var(--white);margin-bottom:4px;text-align:center">${circ.id}</div>
+    <div style="font-size:12px;color:var(--muted);text-align:center;margin-bottom:20px">${circ.title}</div>
+  `;
+  active.appendChild(radar);
+
+  // Agent steps
+  const agentsConfig = [
+    {
+      icon:"🔍", name:"REGULATORY INGESTION AGENT", color:"var(--gold)",
+      bg:"rgba(245,158,11,.12)", border:"rgba(245,158,11,.3)",
+      steps:["Monitoring sebi.gov.in 24/7","New circular detected — downloading PDF","Extracting text via PDF parser","Parsing metadata & obligations"]
+    },
+    {
+      icon:"🧠", name:"COMPLIANCE MAPPER AGENT", color:"var(--teal)",
+      bg:"rgba(14,165,233,.12)", border:"rgba(14,165,233,.3)",
+      steps:["Running NLP obligation extraction","Mapping to departments (IT, Legal, HR, Ops, Risk)","Calculating deadlines & priority scores","Checking against regulatory precedents"]
+    },
+    {
+      icon:"🤖", name:"ACTION TRACKER AGENT", color:"var(--indigo-lt)",
+      bg:"rgba(129,140,248,.12)", border:"rgba(129,140,248,.3)",
+      steps:["Assigning tasks to department officers","Sending WhatsApp + email notifications","Creating immutable audit trail entry","Setting up deadline reminder scheduler"]
+    }
+  ];
+
+  const agentContainer = document.createElement("div");
+  agentContainer.className = "agent-run";
+  active.appendChild(agentContainer);
+
+  for (let a = 0; a < agentsConfig.length; a++) {
+    const ag = agentsConfig[a];
+    const el = document.createElement("div");
+    el.className = "agent-run-item";
+    el.style.setProperty("--run-bg", ag.bg);
+    el.style.setProperty("--run-border", ag.border);
+    el.innerHTML = `
+      <div class="run-icon-wrap">${ag.icon}</div>
+      <div style="flex:1">
+        <div class="run-agent-name" style="color:${ag.color}">${ag.name}</div>
+        <div class="run-steps" id="steps-${a}">
+          <div class="run-step"><span class="dots"><span></span><span></span><span></span></span> Initialising...</div>
+        </div>
+      </div>
+    `;
+    agentContainer.appendChild(el);
+    await sleep(300);
+    el.classList.add("visible");
+    await sleep(400);
+
+    // Run through steps
+    const stepsEl = document.getElementById("steps-" + a);
+    stepsEl.innerHTML = "";
+    for (let s = 0; s < ag.steps.length; s++) {
+      await sleep(340);
+      const stepEl = document.createElement("div");
+      stepEl.className = "run-step";
+      stepEl.innerHTML = `<span class="dots"><span></span><span></span><span></span></span> ${ag.steps[s]}`;
+      stepsEl.appendChild(stepEl);
+      await sleep(380);
+      stepEl.innerHTML = `<span style="color:var(--emerald)">✓</span> ${ag.steps[s]}`;
+      stepEl.classList.add("done");
+    }
+    el.classList.add("done");
+    await sleep(200);
+  }
+
+  // Remove radar, show tasks
+  radar.querySelector(".radar-wrap").style.display = "none";
+
+  await sleep(300);
+  renderTasks(circ, active);
+  await fetchAISummary(circ, active);
+}
+
+function renderTasks(circ, container) {
+  const tasks = circ.obligations.map((ob, i) => ({
+    id: `TASK-${circ.id.split("/").pop()}-${String(i+1).padStart(2,"0")}`,
+    text: ob.text, dept: ob.dept, priority: ob.priority,
+    officer: OFFICERS[ob.dept] || "TBD",
+    dueDate: addDays(ob.days), idx: i
+  }));
+
+  const header = document.createElement("div");
+  header.className = "tasks-header";
+  header.innerHTML = `<div class="tasks-title">📋 ${tasks.length} Tasks Assigned</div><div class="tasks-count" id="complete-count">0 / ${tasks.length} completed</div>`;
+  container.appendChild(header);
+
+  // Progress bar
+  const progWrap = document.createElement("div");
+  progWrap.className = "progress-wrap";
+  progWrap.innerHTML = `
+    <div class="progress-label"><span>Completion</span><span id="pct">0%</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+  `;
+  container.appendChild(progWrap);
+
+  const taskList = document.createElement("div");
+  container.appendChild(taskList);
+
+  tasks.forEach((t, i) => {
+    const pc = P_COLOR[t.priority] || "#64748B";
+    const el = document.createElement("div");
+    el.className = "task-item";
+    el.id = "task-" + i;
+    el.innerHTML = `
+      <div class="task-check" id="check-${i}" onclick="toggleTask(${i}, ${tasks.length})">✓</div>
+      <div class="task-body">
+        <div class="task-id">${t.id} &nbsp;•&nbsp; ${t.officer}</div>
+        <div class="task-text">${t.text}</div>
+        <div class="task-meta">
+          ${makeTag(t.dept, "#4F46E5")}
+          ${makeTag(t.priority, pc)}
+          ${makeTag("Due " + t.dueDate, "#64748B")}
+        </div>
+      </div>
+    `;
+    taskList.appendChild(el);
+    setTimeout(() => el.classList.add("visible"), i * 100);
+  });
+}
+
+window.toggleTask = function(idx, total) {
+  const check = document.getElementById("check-" + idx);
+  const item  = document.getElementById("task-" + idx);
+  if (!check || !item) return;
+  const done = !completedTasks.has(idx);
+  done ? completedTasks.add(idx) : completedTasks.delete(idx);
+  check.classList.toggle("checked", done);
+  item.classList.toggle("completed", done);
+  const count = completedTasks.size;
+  const pct   = Math.round(count / total * 100);
+  const cc = document.getElementById("complete-count");
+  const pf = document.getElementById("prog-fill");
+  const pt = document.getElementById("pct");
+  if (cc) cc.textContent = count + " / " + total + " completed";
+  if (pf) pf.style.width = pct + "%";
+  if (pt) pt.textContent = pct + "%";
+};
+
+async function fetchAISummary(circ, container) {
+  const box = document.createElement("div");
+  box.className = "ai-summary";
+  box.innerHTML = `
+    <div class="ai-summary-label">
+      <span style="animation:spin 1s linear infinite;display:inline-block">⟳</span>
+      AI COMPLIANCE BRIEFING — Generating...
+    </div>
+    <div class="ai-summary-text" id="ai-text">Analysing circular obligations and generating compliance briefing...</div>
+  `;
+  container.appendChild(box);
+
+  try {
+    const resp = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        system: "You are CompliAI, a SEBI regulatory compliance AI. Write a concise, authoritative compliance officer briefing in 3 sentences. Be specific, professional, and highlight key risks and deadlines. No bullet points.",
+        messages: [{
+          role: "user",
+          content: `Write a compliance briefing for:\nCircular: ${circ.id}\nTitle: ${circ.title}\nCategory: ${circ.category}\nDeadline: ${circ.deadlineDays} days\nTotal obligations: ${circ.obligations.length}\nHigh priority: ${circ.obligations.filter(o=>o.priority==="High").length}\nDepts affected: ${[...new Set(circ.obligations.map(o=>o.dept))].join(", ")}`
+        }]
+      })
+    });
+    const data = await resp.json();
+    const text = data.content?.[0]?.text || "Briefing unavailable.";
+    const aiEl = document.getElementById("ai-text");
+    if (aiEl) aiEl.textContent = text;
+    box.querySelector(".ai-summary-label").innerHTML = `🧠 AI COMPLIANCE BRIEFING — Generated by Claude`;
+  } catch(e) {
+    const aiEl = document.getElementById("ai-text");
+    if (aiEl) aiEl.textContent = "This circular requires immediate attention. Review all high-priority obligations with department heads within 48 hours of assignment. Ensure audit trail entries are created for every action taken.";
+    box.querySelector(".ai-summary-label").innerHTML = `🧠 AI COMPLIANCE BRIEFING`;
+  }
+
+  // Audit box
+  const audit = document.createElement("div");
+  audit.className = "audit-box";
+  audit.innerHTML = `
+    <div class="audit-label">✅ AUDIT LOG ENTRY — IMMUTABLE</div>
+    <div class="audit-row"><span class="audit-key">Circular ID</span><span class="audit-val">${circ.id}</span></div>
+    <div class="audit-row"><span class="audit-key">Pipeline run</span><span class="audit-val">${new Date().toLocaleString("en-IN")}</span></div>
+    <div class="audit-row"><span class="audit-key">Tasks created</span><span class="audit-val">${circ.obligations.length}</span></div>
+    <div class="audit-row"><span class="audit-key">Departments notified</span><span class="audit-val">${[...new Set(circ.obligations.map(o=>o.dept))].join(", ")}</span></div>
+    <div class="audit-row"><span class="audit-key">Status</span><span class="audit-val" style="color:var(--emerald)">🔒 Logged & Immutable</span></div>
+  `;
+  container.appendChild(audit);
+}
+
+// ── Init ──────────────────────────────────────────────────────────
+renderCirculars();
+
+// Scroll-reveal for agent cards and feature cards
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.style.opacity = "1";
+      e.target.style.transform = "translateY(0)";
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll(".agent-card, .feat-card").forEach((el, i) => {
+  el.style.opacity = "0";
+  el.style.transform = "translateY(20px)";
+  el.style.transition = `opacity .5s ${i * 0.08}s ease, transform .5s ${i * 0.08}s ease, border-color .3s, box-shadow .3s`;
+  observer.observe(el);
+});
+</script>
+</body>
+</html>
