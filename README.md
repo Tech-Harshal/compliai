@@ -18,6 +18,7 @@ When SEBI publishes a new circular:
 - ✅ **With CompliAI:** 3 AI agents detect the circular, parse its obligations, assign tasks to the right departments, send WhatsApp alerts, track completion, and generate a tamper-proof audit log — all within minutes.
 
 **From circular to completed task. Automatically. Audit-ready.**
+         
           **https://compliai-kohl.vercel.app/**
 
 ---
