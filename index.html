@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CompliAI | Turn regulatory circulars into tracked tasks</title>
+<meta name="description" content="CompliAI is a concept that reads the text of a regulatory circular, finds each obligation and deadline, maps it to a department and keeps a verifiable audit log.">
+<meta name="theme-color" content="#0b1b34">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CompliAI">
+<meta property="og:title" content="CompliAI | Turn regulatory circulars into tracked tasks">
+<meta property="og:description" content="CompliAI is a concept that reads the text of a regulatory circular, finds each obligation and deadline, maps it to a department and keeps a verifiable audit log.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="wrap bar">
+<a class="logo" href="/" aria-label="CompliAI, go to the home page"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7" fill="#0B1B34"/><path d="M8.5 16.5l5.2 5.2 9.8-11.4" fill="none" stroke="#E0A030" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>CompliAI</span></a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="label">Menu</span></button>
+<nav id="site-nav" class="nav" aria-label="Main">
+<ul><li><a href="/" aria-current="page">Home</a></li><li><a href="/#how">How it works</a></li><li><a href="/prototype">Prototype</a></li><li><a href="/contact">Contact</a></li></ul>
+</nav>
+</div>
+</header>
+<main id="main">
+
+<section class="hero">
+<div class="wrap hero-grid">
+<div>
+<p class="eyebrow">Working prototype</p>
+<h1>From circular text to assigned, tracked tasks</h1>
+<p class="lede">CompliAI reads the text of a regulatory circular, finds each obligation and its deadline, maps it to a department, and keeps a tamper-evident record of every action taken.</p>
+<div class="btn-row">
+<a class="btn" href="/prototype">Run the prototype</a>
+<a class="btn secondary" href="/#how">See how it works</a>
+</div>
+</div>
+<div>
+<div class="example">
+<div class="example-head">Example of one extracted task</div>
+<div class="example-body">
+<p class="quote">The broker shall appoint a Chief Information Security Officer within 30 days.</p>
+<dl>
+<dt>Department</dt><dd>HR (matched on: appoint)</dd>
+<dt>Deadline</dt><dd>Within 30 days of the circular date</dd>
+<dt>Priority</dt><dd>High, score 65 of 100</dd>
+<dt>Why</dt><dd>Due within 30 days (50), senior accountability (15)</dd>
+</dl>
+</div>
+</div>
+<p class="caption">Fictional sample sentence. The result shown is what the prototype's rules produce for it.</p>
+</div>
+</div>
+</section>
+
+<section class="section alt" id="how">
+<div class="wrap">
+<div class="section-head">
+<p class="eyebrow">How it works</p>
+<h2>Three agents, each with one job</h2>
+<p class="lede">Text goes in at one end and a task list with an audit trail comes out of the other. In the prototype every stage is a readable rule that you can inspect, and every task links back to the sentence it came from.</p>
+</div>
+<ol class="steps">
+<li>
+<h3>Regulatory Ingestion</h3>
+<p>Reads the text, finds the circular number, title and date, and splits the rest into individual clauses.</p>
+</li>
+<li>
+<h3>Compliance Mapper</h3>
+<p>Picks out the clauses that impose an obligation, reads each deadline, maps the clause to a department by keyword, and scores its priority. Clauses it cannot place go to a person.</p>
+</li>
+<li>
+<h3>Action Tracker</h3>
+<p>Assigns owners, plans reminders, drafts notifications, and writes every step to a hash-chained audit log that you can verify.</p>
+</li>
+</ol>
+</div>
+</section>
+
+<section class="section">
+<div class="wrap">
+<div class="section-head">
+<p class="eyebrow">Status</p>
+<h2>What works today and what does not yet</h2>
+<p class="lede">The prototype is small on purpose. This is the honest list.</p>
+</div>
+<div class="two-col">
+<div class="col-box">
+<h3>Working in the prototype</h3>
+<ul>
+<li>Reads plain text that you paste or pick from three fictional samples</li>
+<li>Finds obligations and reads deadlines in days, weeks, months or fixed dates</li>
+<li>Maps clauses to IT, Legal, HR, Operations or Risk by keyword</li>
+<li>Scores priority from four visible factors</li>
+<li>Flags clauses with no department or no deadline for a person to decide</li>
+<li>Tracks completion and keeps a hash-chained audit log with a verify check</li>
+<li>Exports tasks as CSV and the audit log as JSON</li>
+</ul>
+</div>
+<div class="col-box planned">
+<h3>Not built yet</h3>
+<ul>
+<li>Watching SEBI's website for new circulars</li>
+<li>Reading PDF files</li>
+<li>Sending email or WhatsApp notifications</li>
+<li>Language model assistance for unusual wording</li>
+<li>User accounts, shared storage and permissions</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<section class="section alt">
+<div class="wrap">
+<div class="section-head">
+<p class="eyebrow">Design principles</p>
+<h2>What we hold ourselves to</h2>
+</div>
+<ul class="principles">
+<li>
+<h3>Show the source</h3>
+<p>Every task carries the exact sentence it was extracted from, so a reviewer can check it in seconds.</p>
+</li>
+<li>
+<h3>Ask when unsure</h3>
+<p>If a clause matches no department, or two equally, or has no deadline, it is flagged for a person instead of guessed.</p>
+</li>
+<li>
+<h3>Show the working</h3>
+<p>Department matches, deadline basis and priority points are all visible. Nothing is a black box.</p>
+</li>
+<li>
+<h3>Detect changes to the record</h3>
+<p>Each audit entry includes the hash of the one before it, so an edited entry no longer verifies.</p>
+</li>
+</ul>
+</div>
+</section>
+
+<section class="section">
+<div class="wrap">
+<div class="notice">
+<p>CompliAI is a concept prototype built for the SEBI Securities Market TechSprint at GFF 2026. The sample circulars are fictional and were not issued by SEBI. The prototype runs in your browser, does not connect to SEBI or any other service, and does not replace review of the official circular by a qualified compliance professional.</p>
+</div>
+</div>
+</section>
+
+<section class="section cta">
+<div class="wrap">
+<h2>Try it on a circular</h2>
+<p>Pick a sample or paste your own text, run the three agents, and work through the resulting tasks.</p>
+<a class="btn" href="/prototype">Open the prototype</a>
+</div>
+</section>
+
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<div class="foot-grid">
+<div>
+<a class="logo" href="/" aria-label="CompliAI, go to the home page"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7" fill="#0B1B34"/><path d="M8.5 16.5l5.2 5.2 9.8-11.4" fill="none" stroke="#E0A030" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>CompliAI</span></a>
+<p>A concept for turning regulatory circulars into tracked tasks, built for the SEBI Securities Market TechSprint at GFF 2026. CompliAI is not an official product of SEBI and is not affiliated with it.</p>
+</div>
+<div>
+<h2>Explore</h2>
+<ul>
+<li><a href="/">Home</a></li>
+<li><a href="/#how">How it works</a></li>
+<li><a href="/prototype">Prototype</a></li>
+<li><a href="/contact">Contact</a></li>
+</ul>
+</div>
+<div>
+<h2>Legal</h2>
+<ul>
+<li><a href="/privacy">Privacy policy</a></li>
+<li><a href="/terms">Terms and conditions</a></li>
+</ul>
+</div>
+</div>
+<p class="copyright">&copy; <span id="year">2026</span> CompliAI. All rights reserved.</p>
+</div>
+</footer>
+<script src="/js/main.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Working prototype | CompliAI</title>
+<meta name="description" content="Run the CompliAI prototype on a fictional sample or your own circular text. It extracts obligations and deadlines, maps departments, scores priority and keeps a hash-chained audit log.">
+<meta name="theme-color" content="#0b1b34">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CompliAI">
+<meta property="og:title" content="Working prototype | CompliAI">
+<meta property="og:description" content="Run the CompliAI prototype on a fictional sample or your own circular text. It extracts obligations and deadlines, maps departments, scores priority and keeps a hash-chained audit log.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="wrap bar">
+<a class="logo" href="/" aria-label="CompliAI, go to the home page"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7" fill="#0B1B34"/><path d="M8.5 16.5l5.2 5.2 9.8-11.4" fill="none" stroke="#E0A030" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>CompliAI</span></a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="label">Menu</span></button>
+<nav id="site-nav" class="nav" aria-label="Main">
+<ul><li><a href="/">Home</a></li><li><a href="/#how">How it works</a></li><li><a href="/prototype" aria-current="page">Prototype</a></li><li><a href="/contact">Contact</a></li></ul>
+</nav>
+</div>
+</header>
+<main id="main">
+
+<section class="page-head wrap">
+<h1>Working prototype</h1>
+<p class="lede">Choose a fictional sample circular or paste your own text, then run the three agents. Everything happens in your browser. Nothing you paste is sent anywhere, and nothing is stored.</p>
+</section>
+<div class="wrap">
+<noscript><div class="notice"><p>The prototype needs JavaScript. Please enable it in your browser to run it.</p></div></noscript>
+
+<section class="panel" aria-labelledby="src-h">
+<h2 id="src-h">1. Circular text</h2>
+<p class="hint">Samples are fictional and were not issued by SEBI. Pasted text should be plain text, not a PDF file.</p>
+<div class="sample-row" id="sample-row" role="group" aria-label="Sample circulars"></div>
+<div class="field">
+<label for="source">Text of the circular</label>
+<textarea id="source" spellcheck="false" aria-describedby="source-error char-count"></textarea>
+<div class="char-count" id="char-count"></div>
+<div class="field-error" id="source-error" role="alert"></div>
+</div>
+<div class="btn-row">
+<button class="btn" type="button" id="run-btn">Run the agents</button>
+<button class="btn secondary" type="button" id="clear-btn">Clear</button>
+</div>
+<div id="run-status" class="status" role="status" hidden></div>
+</section>
+
+<div id="results" hidden>
+<section class="panel" aria-labelledby="pipe-h">
+<h2 id="pipe-h">2. Agent pipeline</h2>
+<div id="pipeline" aria-live="polite"></div>
+</section>
+
+<section class="panel" aria-labelledby="own-h">
+<h2 id="own-h">3. Owners</h2>
+<p class="hint">Each department's owner receives that department's tasks. Change a name and the tasks and drafts update.</p>
+<div class="owners" id="owners"></div>
+</section>
+
+<section class="panel" aria-labelledby="task-h">
+<h2 id="task-h">4. Tasks</h2>
+<div id="tasks-summary"></div>
+<ul class="tasks" id="tasks"></ul>
+</section>
+
+<section class="panel" aria-labelledby="draft-h">
+<h2 id="draft-h">5. Notification drafts</h2>
+<p class="hint">Drafts only. Nothing is sent by email or WhatsApp.</p>
+<div id="drafts"></div>
+</section>
+
+<section class="panel" aria-labelledby="audit-h">
+<h2 id="audit-h">6. Audit log</h2>
+<p class="hint">Each entry stores the SHA-256 hash of the entry before it. If any entry is edited, verification fails from that point.</p>
+<div class="btn-row">
+<button class="btn small" type="button" id="verify-btn">Verify chain</button>
+<button class="btn small secondary" type="button" id="tamper-btn">Simulate an edit</button>
+<button class="btn small secondary" type="button" id="csv-btn">Download tasks (CSV)</button>
+<button class="btn small secondary" type="button" id="json-btn">Download audit log (JSON)</button>
+</div>
+<div id="verify-status" class="status" role="status" hidden></div>
+<ol class="audit" id="audit"></ol>
+</section>
+</div>
+</div>
+
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<div class="foot-grid">
+<div>
+<a class="logo" href="/" aria-label="CompliAI, go to the home page"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7" fill="#0B1B34"/><path d="M8.5 16.5l5.2 5.2 9.8-11.4" fill="none" stroke="#E0A030" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>CompliAI</span></a>
+<p>A concept for turning regulatory circulars into tracked tasks, built for the SEBI Securities Market TechSprint at GFF 2026. CompliAI is not an official product of SEBI and is not affiliated with it.</p>
+</div>
+<div>
+<h2>Explore</h2>
+<ul>
+<li><a href="/">Home</a></li>
+<li><a href="/#how">How it works</a></li>
+<li><a href="/prototype">Prototype</a></li>
+<li><a href="/contact">Contact</a></li>
+</ul>
+</div>
+<div>
+<h2>Legal</h2>
+<ul>
+<li><a href="/privacy">Privacy policy</a></li>
+<li><a href="/terms">Terms and conditions</a></li>
+</ul>
+</div>
+</div>
+<p class="copyright">&copy; <span id="year">2026</span> CompliAI. All rights reserved.</p>
+</div>
+</footer>
+<script src="/js/main.js" defer></script>
+<script src="/js/engine.js" defer></script>
+<script src="/js/demo.js" defer></script>
+</body>
+</html>

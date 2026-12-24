@@ -1,0 +1,7 @@
+{
+  "name": "compliai-site",
+  "private": true,
+  "version": "1.0.0",
+  "description": "CompliAI site and working prototype",
+  "scripts": { "test": "node --test tests/engine.test.js" }
+}
